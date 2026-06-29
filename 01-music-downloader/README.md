@@ -1,42 +1,43 @@
-# music-downloader
+# Music Downloader
 
-CLI para descargar canciones individuales o de una playlist desde **YouTube** y **YouTube Music** en formato MP3 (o cualquier formato de audio soportado por FFmpeg).
+![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)
+![yt-dlp](https://img.shields.io/badge/yt--dlp-2024%2B-red)
+![License](https://img.shields.io/badge/Licencia-MIT-green)
+![Status](https://img.shields.io/badge/Estado-Estable-brightgreen)
+
+CLI para descargar canciones individuales o playlists completas desde **YouTube** y **YouTube Music**, con soporte para múltiples formatos de audio y descarga paralela.
 
 ---
 
-## Características
+## Características principales
 
-- Descarga canciones individuales por URL de video.
-- Descarga playlists completas en paralelo con N workers configurables.
-- Progreso en tiempo real con barra y resumen final (powered by `rich`).
-- Jitter aleatorio entre descargas para evitar bloqueos por rate-limiting.
-- Reintento automático ante fallos de red o fragmentos corruptos.
-- Convierte a MP3 (192 kbps) u otro formato vía FFmpeg.
+- **Descarga de playlists completas** a partir de cualquier URL de YouTube o YouTube Music
+- **Descargas en paralelo** con workers configurables mediante `ThreadPoolExecutor`
+- **Rate limiting inteligente** con jitter aleatorio entre descargas para evitar bloqueos
+- **UI interactiva en terminal** con barra de progreso en tiempo real y tabla de resumen final
+- **Clasificación automática de URL**: detecta si es un video individual o una playlist
+- **Reintentos automáticos** ante fallos de red o fragmentos corruptos (`retries: 10`)
+- **Multi-formato**: exporta a `mp3`, `m4a`, `opus`, `flac`, `wav`, `ogg` o cualquier codec soportado por FFmpeg
 
 ---
 
 ## Requisitos del sistema
 
-### Python
+### Lenguaje
+- **Python 3.10** o superior
 
-- Python **3.10 o superior**.
+### Sistema operativo
+- **ffmpeg** — necesario para la conversión de audio. No es un paquete Python, debe instalarse por separado.
 
-### FFmpeg
-
-`ffmpeg` es una dependencia del sistema necesaria para convertir el audio descargado. **No es un paquete Python** — debe instalarse por separado.
-
-**Linux (Debian/Ubuntu/Parrot):**
 ```bash
+# Linux (Debian/Ubuntu/Parrot)
 sudo apt install ffmpeg
-```
 
-**macOS:**
-```bash
+# macOS
 brew install ffmpeg
 ```
 
-**Windows:**  
-Descargalo desde [ffmpeg.org](https://ffmpeg.org/download.html) y agregá el ejecutable al `PATH`.
+> **Windows:** descargalo desde [ffmpeg.org](https://ffmpeg.org/download.html) y agregá el ejecutable al `PATH`.
 
 Verificá la instalación:
 ```bash
@@ -47,105 +48,90 @@ ffmpeg -version
 
 ## Instalación
 
-### Desde el repositorio (modo desarrollo)
-
 ```bash
+# 1. Clonar el repositorio
 git clone https://github.com/NiettoVale/python-tools.git
-cd python-tools/01-music-dowloader
+cd python-tools/01-music-downloader
 
+# 2. Crear y activar el entorno virtual
 python -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate        # Linux / macOS
+# .venv\Scripts\activate         # Windows
+
+# 3. Instalar el paquete y sus dependencias
 pip install -e .
 ```
 
-Esto instala el comando `music-downloader` globalmente en el entorno activo.
-
-### Dependencias Python instaladas automáticamente
-
-| Paquete   | Versión mínima | Rol                                      |
-|-----------|----------------|------------------------------------------|
-| `typer`   | 0.9.0          | Interfaz de línea de comandos            |
-| `yt-dlp`  | 2024.1.0       | Extracción y descarga desde YouTube      |
-| `rich`    | 13.0.0         | Progreso, colores y tablas en la terminal|
+Una vez instalado, el comando `music-downloader` queda disponible en el entorno activo.
 
 ---
 
-## Uso
+## Guía de uso
 
-```
+```bash
 music-downloader [OPCIONES] URL
 ```
 
-### Argumentos
-
-| Argumento | Descripción                  |
-|-----------|------------------------------|
-| `URL`     | URL del video o de la playlist |
-
-### Opciones
-
-| Opción          | Valor por defecto | Descripción                          |
-|-----------------|-------------------|--------------------------------------|
-| `--output-dir`  | `./downloads`     | Directorio donde se guardan los archivos |
-| `--workers`     | `3`               | Descargas simultáneas (solo playlists) |
-| `--fmt`         | `mp3`             | Formato de audio de salida           |
-| `--help`        |                   | Muestra la ayuda y sale              |
-
----
-
-## Ejemplos
+| Opción         | Default       | Descripción                             |
+|----------------|---------------|-----------------------------------------|
+| `--output-dir` | `./downloads` | Directorio donde se guardan los archivos |
+| `--workers`    | `3`           | Descargas simultáneas (solo playlists)  |
+| `--fmt`        | `mp3`         | Formato de audio de salida              |
 
 **Descargar una canción individual:**
 ```bash
-music-downloader "https://www.youtube.com/watch?v=id"
+music-downloader "https://www.youtube.com/watch?v=VIDEO_ID"
 ```
 
 **Descargar una playlist completa:**
 ```bash
-music-downloader "https://www.youtube.com/playlist?list=PLxxxxxx"
+music-downloader "https://www.youtube.com/playlist?list=PLAYLIST_ID"
 ```
 
-**Cambiar directorio de salida y formato:**
+**Cambiar carpeta de salida y formato:**
 ```bash
-music-downloader "https://www.youtube.com/watch?v=id" --output-dir ~/Música --fmt m4a
+music-downloader "https://www.youtube.com/watch?v=VIDEO_ID" --output-dir ~/Música --fmt m4a
 ```
 
-**Descargar una playlist con más workers para mayor velocidad:**
+**Aumentar workers para mayor velocidad:**
 ```bash
-music-downloader "https://www.youtube.com/playlist?list=PLxxxxxx" --workers 5
+music-downloader "https://www.youtube.com/playlist?list=PLAYLIST_ID" --workers 5
 ```
 
-> **Nota:** aumentar `--workers` puede provocar bloqueos temporales por rate-limiting de YouTube. El valor por defecto de 3 es conservador y estable.
+> **Nota:** aumentar `--workers` puede provocar bloqueos temporales por rate-limiting de YouTube. El valor por defecto (3) es conservador y estable.
 
 ---
 
 ## Estructura del proyecto
 
-```
-01-music-dowloader/
+```text
+01-music-downloader/
 ├── music_downloader/
 │   ├── core/
-│   │   ├── downloader.py   # Descarga individual y paralela de tracks
-│   │   └── playlist.py     # Extracción de metadatos de playlists
+│   │   ├── downloader.py       # Descarga individual y paralela + rich UI
+│   │   └── playlist.py         # Extracción de metadatos de playlist
 │   ├── interface/
-│   │   └── cli.py          # Punto de entrada Typer
+│   │   └── cli.py              # Punto de entrada CLI (Typer)
 │   └── utils/
-│       └── helpers.py      # Clasificación de URLs y extracción de metadatos
+│       └── helpers.py          # Clasificación de URL y extracción de info de video
 ├── pyproject.toml
-├── README.md
-└── LICENSE
+├── LICENSE
+└── README.md
 ```
 
 ---
 
-## Formatos de audio soportados
+## Tecnologías utilizadas
 
-Cualquier formato que soporte FFmpeg. Los más comunes:
-
-`mp3` · `m4a` · `opus` · `flac` · `wav` · `ogg`
+| Librería  | Versión mínima | Rol en el sistema                                      |
+|-----------|----------------|--------------------------------------------------------|
+| `yt-dlp`  | 2024.1.0       | Motor de extracción y descarga de audio desde YouTube  |
+| `typer`   | 0.9.0          | Framework declarativo para construir la interfaz CLI   |
+| `rich`    | 13.0.0         | Renderizado de UI en terminal (progress bar, paneles)  |
+| `ffmpeg`  | —              | Conversión y extracción de audio desde el stream de video |
 
 ---
 
 ## Licencia
 
-MIT — ver [LICENSE](LICENSE).
+Distribuido bajo la licencia **MIT** — ver [LICENSE](LICENSE).
